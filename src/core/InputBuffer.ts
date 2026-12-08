@@ -15,7 +15,7 @@ export class InputBuffer {
   private bufferedDirection: Direction = Direction.NONE;
   private timestamp: number = 0;
   private remainingLifetimeMs: number = 0;
-  private readonly timeoutMs: number;
+  private timeoutMs: number;
 
   constructor(timeoutMs: number = DEFAULT_INPUT_BUFFER_TIMEOUT_MS) {
     this.timeoutMs = Math.max(0, timeoutMs);
@@ -26,6 +26,15 @@ export class InputBuffer {
    */
   public getTimeout(): number {
     return this.timeoutMs;
+  }
+
+  /**
+   * Changes the expiration timeout. A command that is already waiting never outlives the new
+   * timeout, so switching to a shorter one takes effect immediately.
+   */
+  public setTimeout(timeoutMs: number): void {
+    this.timeoutMs = Math.max(0, timeoutMs);
+    this.remainingLifetimeMs = Math.min(this.remainingLifetimeMs, this.timeoutMs);
   }
 
   /**

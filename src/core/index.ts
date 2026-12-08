@@ -1,4 +1,5 @@
 export * from './Collision';
+export * from './Difficulty';
 export * from './Direction';
 export * from './GameLoop';
 export * from './Grid';

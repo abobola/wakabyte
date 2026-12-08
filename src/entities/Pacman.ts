@@ -112,6 +112,14 @@ export class Pacman {
   }
 
   /**
+   * Changes how long (ms) an early turn request is remembered. Infinity keeps it until it can
+   * be applied.
+   */
+  public setInputBufferTimeoutMs(timeoutMs: number): void {
+    this.inputBuffer.setTimeout(timeoutMs);
+  }
+
+  /**
    * Returns movement speed in pixels per second.
    */
   public getSpeed(): number {

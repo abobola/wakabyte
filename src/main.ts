@@ -1,7 +1,13 @@
 import { GhostState } from './ai';
 import { SoundManager } from './audio';
 import { attachKeyboardControls, TouchController } from './controls';
-import { GameLoop } from './core';
+import {
+  type Difficulty,
+  GameLoop,
+  INPUT_BUFFER_TIMEOUT_BY_DIFFICULTY,
+  parseDifficulty,
+  toggleDifficulty,
+} from './core';
 import { CanvasRenderer, Celebration, type RenderableGhost } from './render';
 import {
   type Edition,
@@ -10,7 +16,7 @@ import {
   isWinterActive,
   WINTER_EDITION,
 } from './themes';
-import { createToggleButtonView, resolveStatus } from './ui';
+import { createSwitchView, createToggleButtonView, resolveStatus } from './ui';
 
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
 
@@ -86,6 +92,35 @@ const toggleSound = (): void => {
   unlockAudio();
 };
 
+// Easy keeps an early turn until it can be applied; hard forgets it after a short time.
+// The choice is remembered between visits when storage is available.
+const DIFFICULTY_STORAGE_KEY = 'wakabyte.difficulty';
+
+const loadDifficulty = (): Difficulty => {
+  try {
+    return parseDifficulty(window.localStorage.getItem(DIFFICULTY_STORAGE_KEY));
+  } catch {
+    return parseDifficulty(undefined);
+  }
+};
+
+const saveDifficulty = (value: Difficulty): void => {
+  try {
+    window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, value);
+  } catch {
+    // Storage may be blocked (private mode); the choice then lasts for this visit only
+  }
+};
+
+let difficulty = loadDifficulty();
+pacman.setInputBufferTimeoutMs(INPUT_BUFFER_TIMEOUT_BY_DIFFICULTY[difficulty]);
+
+const toggleDifficultyMode = (): void => {
+  difficulty = toggleDifficulty(difficulty);
+  pacman.setInputBufferTimeoutMs(INPUT_BUFFER_TIMEOUT_BY_DIFFICULTY[difficulty]);
+  saveDifficulty(difficulty);
+};
+
 // A finished run (win or game over) can be restarted with Enter or a tap on the canvas
 const restartIfFinished = (): void => {
   if (gameLoop.isGameOver() || gameLoop.isLevelCleared()) {
@@ -98,6 +133,7 @@ attachKeyboardControls(window, {
   onDirection: (direction) => pacman.requestDirection(direction),
   onPauseToggle: () => gameLoop.togglePause(),
   onMuteToggle: toggleSound,
+  onDifficultyToggle: toggleDifficultyMode,
   onRestart: restartIfFinished,
 });
 
@@ -119,6 +155,7 @@ canvas.addEventListener('click', restartIfFinished);
 
 const pauseButton = document.getElementById('btn-pause');
 const muteButton = document.getElementById('btn-mute');
+const difficultyButton = document.getElementById('btn-difficulty');
 
 // Touch and virtual on-screen gamepad controller for mobile and touch-enabled devices
 new TouchController({
@@ -129,10 +166,12 @@ new TouchController({
   dpadRight: document.getElementById('btn-right'),
   pauseButton,
   muteButton,
+  difficultyButton,
   swipeElement: canvas,
   onDirection: (direction) => pacman.requestDirection(direction),
   onPauseToggle: () => gameLoop.togglePause(),
   onMuteToggle: toggleSound,
+  onDifficultyToggle: toggleDifficultyMode,
   onInteraction: unlockAudio,
 });
 
@@ -147,6 +186,9 @@ const muteButtonView = createToggleButtonView(
   { icon: '🔊', label: 'MUTE' },
   { icon: '🔇', label: 'UNMUTE' },
 );
+
+// Switched on means hard mode
+const difficultySwitchView = createSwitchView(difficultyButton);
 
 let lastTimestamp = performance.now();
 
@@ -173,6 +215,7 @@ function frameStep(currentTimestamp: number): void {
   // 2b. Reflect pause/mute state in the action buttons
   pauseButtonView.setToggled(gameLoop.isPaused());
   muteButtonView.setToggled(!soundManager.isAudible());
+  difficultySwitchView.setChecked(difficulty === 'hard');
 
   // 2c. Win celebration: fireworks keep going until the player restarts
   celebration.update(isLevelCleared, deltaSeconds);

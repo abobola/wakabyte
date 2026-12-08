@@ -52,6 +52,18 @@ describe('createKeyboardHandler', () => {
     expect(event.preventDefault).toHaveBeenCalled();
   });
 
+  it('switches difficulty on KeyH', () => {
+    const onDifficultyToggle = vi.fn();
+    const event = press(createKeyboardHandler({ ...createActions(), onDifficultyToggle }), 'KeyH');
+
+    expect(onDifficultyToggle).toHaveBeenCalledTimes(1);
+    expect(event.preventDefault).toHaveBeenCalled();
+  });
+
+  it('tolerates KeyH when no difficulty handler is given', () => {
+    expect(() => press(createKeyboardHandler(createActions()), 'KeyH')).not.toThrow();
+  });
+
   it('restarts on Enter', () => {
     const actions = createActions();
     const event = press(createKeyboardHandler(actions), 'Enter');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createToggleButtonView } from '../src/ui';
+import { createSwitchView, createToggleButtonView } from '../src/ui';
 
 class MockNode {
   public textContent = '';
@@ -67,5 +67,25 @@ describe('createToggleButtonView', () => {
       const view = createToggleButtonView(bare as unknown as HTMLElement, NORMAL, TOGGLED);
       view.setToggled(true);
     }).not.toThrow();
+  });
+});
+
+describe('createSwitchView', () => {
+  it('mirrors the checked state into aria-checked and only writes on change', () => {
+    const element = new MockButton();
+    const view = createSwitchView(element as unknown as HTMLElement);
+
+    view.setChecked(true);
+    view.setChecked(true);
+    expect(element.attributes['aria-checked']).toBe('true');
+    expect(element.attributeWrites).toBe(1);
+
+    view.setChecked(false);
+    expect(element.attributes['aria-checked']).toBe('false');
+    expect(element.attributeWrites).toBe(2);
+  });
+
+  it('does not throw when the element is missing', () => {
+    expect(() => createSwitchView(null).setChecked(true)).not.toThrow();
   });
 });

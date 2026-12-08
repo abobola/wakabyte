@@ -401,6 +401,41 @@ describe('Pacman Controller', () => {
       pacman.update(0.2);
       expect(pacman.getDirection()).toBe(Direction.DOWN);
     });
+
+    it('should forget an early turn command in hard mode', () => {
+      const pacman = new Pacman({
+        grid,
+        tileSize,
+        position: new Vector2D(10, 12), // 2px before the center of tile (1, 1)
+        direction: Direction.RIGHT,
+        speed: 1,
+      });
+      pacman.setInputBufferTimeoutMs(250);
+
+      pacman.requestDirection(Direction.DOWN);
+      pacman.update(1.5);
+      expect(pacman.getDesiredDirection()).toBe(Direction.NONE);
+
+      pacman.update(1);
+      expect(pacman.getDirection()).not.toBe(Direction.DOWN);
+    });
+
+    it('should keep an early turn again after switching back to easy mode', () => {
+      const pacman = new Pacman({
+        grid,
+        tileSize,
+        position: new Vector2D(10, 12),
+        direction: Direction.RIGHT,
+        speed: 1,
+      });
+      pacman.setInputBufferTimeoutMs(250);
+      pacman.setInputBufferTimeoutMs(Number.POSITIVE_INFINITY);
+
+      pacman.requestDirection(Direction.DOWN);
+      pacman.update(3);
+
+      expect(pacman.getDirection()).toBe(Direction.DOWN);
+    });
   });
 
   describe('Tunnel Wrap-Around Movement', () => {

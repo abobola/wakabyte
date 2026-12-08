@@ -134,6 +134,33 @@ describe('InputBuffer', () => {
       expect(buffer.peek()).toBe(Direction.NONE);
     });
 
+    it('should apply a shorter timeout set later to a command that is already waiting', () => {
+      buffer = new InputBuffer(Number.POSITIVE_INFINITY);
+      buffer.enqueue(Direction.UP);
+
+      buffer.setTimeout(250);
+      expect(buffer.getTimeout()).toBe(250);
+      buffer.update(200);
+      expect(buffer.peek()).toBe(Direction.UP);
+
+      buffer.update(100);
+      expect(buffer.peek()).toBe(Direction.NONE);
+    });
+
+    it('should use a longer timeout set later for commands enqueued afterwards', () => {
+      buffer = new InputBuffer(250);
+      buffer.setTimeout(Number.POSITIVE_INFINITY);
+      buffer.enqueue(Direction.LEFT);
+
+      buffer.update(60_000);
+      expect(buffer.peek()).toBe(Direction.LEFT);
+    });
+
+    it('should clamp a negative timeout set later to zero', () => {
+      buffer.setTimeout(-5);
+      expect(buffer.getTimeout()).toBe(0);
+    });
+
     it('should ignore non-positive delta time updates', () => {
       buffer = new InputBuffer(300);
       buffer.enqueue(Direction.LEFT);

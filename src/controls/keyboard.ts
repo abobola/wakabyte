@@ -4,6 +4,7 @@ export interface KeyboardActions {
   onDirection: (direction: Direction) => void;
   onPauseToggle: () => void;
   onMuteToggle: () => void;
+  onDifficultyToggle?: () => void;
   onRestart: () => void;
 }
 
@@ -20,7 +21,7 @@ const KEY_DIRECTIONS: ReadonlyMap<string, Direction> = new Map([
 
 /**
  * Builds a keydown handler for the game keys:
- * arrows / WASD steer, P / Space pause, M mutes, Enter restarts.
+ * arrows / WASD steer, P / Space pause, M mutes, H switches easy / hard, Enter restarts.
  * Handled keys have their default browser action prevented; other keys are ignored.
  */
 export function createKeyboardHandler(actions: KeyboardActions): (event: KeyboardEvent) => void {
@@ -39,6 +40,9 @@ export function createKeyboardHandler(actions: KeyboardActions): (event: Keyboar
         break;
       case 'KeyM':
         actions.onMuteToggle();
+        break;
+      case 'KeyH':
+        actions.onDifficultyToggle?.();
         break;
       case 'Enter':
         actions.onRestart();

@@ -144,6 +144,24 @@ describe('TouchController', () => {
       controller.destroy();
     });
 
+    it('triggers the difficulty toggle callback', () => {
+      const onDifficultyToggle = vi.fn();
+      const onInteraction = vi.fn();
+      const mockBtnDifficulty = new MockElement();
+
+      const controller = new TouchController({
+        difficultyButton: mockBtnDifficulty as unknown as HTMLElement,
+        onDifficultyToggle,
+        onInteraction,
+      });
+
+      mockBtnDifficulty.dispatch('pointerdown');
+      expect(onDifficultyToggle).toHaveBeenCalledTimes(1);
+      expect(onInteraction).toHaveBeenCalledTimes(1);
+
+      controller.destroy();
+    });
+
     it('runs the action callback before the interaction callback on action buttons', () => {
       const calls: string[] = [];
 

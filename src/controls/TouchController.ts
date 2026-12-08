@@ -4,6 +4,7 @@ export interface TouchControllerOptions {
   onDirection?: (direction: Direction) => void;
   onPauseToggle?: () => void;
   onMuteToggle?: () => void;
+  onDifficultyToggle?: () => void;
   onInteraction?: () => void;
   dpadElement?: HTMLElement | null;
   dpadUp?: HTMLElement | null;
@@ -12,6 +13,7 @@ export interface TouchControllerOptions {
   dpadRight?: HTMLElement | null;
   pauseButton?: HTMLElement | null;
   muteButton?: HTMLElement | null;
+  difficultyButton?: HTMLElement | null;
   swipeElement?: HTMLElement | null;
   swipeThreshold?: number;
 }
@@ -55,6 +57,10 @@ export class TouchController {
 
     this.attachActionButton(this.options.muteButton, () => {
       this.options.onMuteToggle?.();
+    });
+
+    this.attachActionButton(this.options.difficultyButton, () => {
+      this.options.onDifficultyToggle?.();
     });
 
     this.attachDpadDragTracking();
