@@ -84,6 +84,37 @@ export interface TileSpriteParams {
 export type TileSpriteDrawer = (ctx: CanvasRenderingContext2D, params: TileSpriteParams) => void;
 
 /**
+ * Geometry handed to a custom background drawer (painted right after the canvas is cleared).
+ */
+export interface BackgroundSpriteParams {
+  width: number;
+  height: number;
+  tileSize: number;
+  animationTick: number;
+}
+
+export type BackgroundDrawer = (
+  ctx: CanvasRenderingContext2D,
+  params: BackgroundSpriteParams,
+) => void;
+
+/**
+ * Geometry handed to a custom Pacman overlay drawer (e.g. a hat painted over the sprite).
+ */
+export interface PacmanOverlayParams {
+  centerX: number;
+  centerY: number;
+  radius: number;
+  animationTick: number;
+  direction?: Direction;
+}
+
+export type PacmanOverlayDrawer = (
+  ctx: CanvasRenderingContext2D,
+  params: PacmanOverlayParams,
+) => void;
+
+/**
  * Optional sprite overrides (e.g. for seasonal editions).
  * Anything left undefined falls back to the default arcade sprite.
  */
@@ -96,6 +127,10 @@ export interface CanvasSprites {
   drawPellet?: TileSpriteDrawer;
   /** Replaces the big flashing energizer. */
   drawEnergizer?: TileSpriteDrawer;
+  /** Paints behind the maze, e.g. falling snow. */
+  drawBackground?: BackgroundDrawer;
+  /** Paints over a living Pacman, e.g. a Santa hat. */
+  drawPacmanOverlay?: PacmanOverlayDrawer;
 }
 
 /**
@@ -177,6 +212,7 @@ export class CanvasRenderer {
   private scale: number;
   private readonly theme: CanvasTheme;
   private readonly sprites: CanvasSprites;
+  private animationTick = 0;
 
   constructor(options: CanvasRendererOptions = {}) {
     if (options.context) {
@@ -263,6 +299,13 @@ export class CanvasRenderer {
 
     ctx.fillStyle = this.theme.backgroundColor;
     ctx.fillRect(0, 0, width, height);
+
+    this.sprites.drawBackground?.(ctx, {
+      width,
+      height,
+      tileSize: this.tileSize * this.scale,
+      animationTick: this.animationTick,
+    });
   }
 
   /**
@@ -405,6 +448,16 @@ export class CanvasRenderer {
     ctx.arc(centerX, centerY, radius, startAngle, endAngle, false);
     ctx.closePath();
     ctx.fill();
+
+    if (!pacman.isDying) {
+      this.sprites.drawPacmanOverlay?.(ctx, {
+        centerX,
+        centerY,
+        radius,
+        animationTick,
+        direction: pacman.direction,
+      });
+    }
   }
 
   /**
@@ -556,6 +609,7 @@ export class CanvasRenderer {
    * Unified composite render method drawing all visual game layers in correct z-order.
    */
   public render(state: RenderGameState): void {
+    this.animationTick = state.animationTick ?? 0;
     this.clear();
     this.renderWalls(state.grid, state.wallColor);
     this.renderPellets(state.grid, state.energizerVisible ?? true, state.animationTick ?? 0);

@@ -37,6 +37,10 @@ export interface SoundProfile {
   sirenWaveform?: OscillatorType;
   /** Notes of the arpeggio played when a ghost is eaten. */
   ghostEatenNotes?: readonly number[];
+  /** Waveform of the waka, ghost-eaten and game-start effects (default: triangle / square / square). */
+  sfxWaveform?: OscillatorType;
+  /** Notes (Hz) of the opening melody played when a game starts. */
+  gameStartMelody?: readonly number[];
 }
 
 export interface SoundManagerOptions {
@@ -241,7 +245,7 @@ export class SoundManager {
     this.isWakaToneA = !this.isWakaToneA;
 
     const osc = ctx.createOscillator();
-    osc.type = 'triangle';
+    osc.type = this.profile.sfxWaveform ?? 'triangle';
     osc.frequency.setValueAtTime(frequency, now);
     osc.frequency.linearRampToValueAtTime(frequency * 0.8, now + duration);
 
@@ -282,7 +286,7 @@ export class SoundManager {
       const startTime = now + index * noteDuration;
       const osc = ctx.createOscillator();
 
-      osc.type = 'square';
+      osc.type = this.profile.sfxWaveform ?? 'square';
       osc.frequency.setValueAtTime(freq, startTime);
 
       this.playSfxTone(osc, startTime, noteDuration, 0.8);
@@ -322,14 +326,14 @@ export class SoundManager {
     if (!ctx || !this.sfxGain || ctx.state === 'suspended') return;
 
     const now = ctx.currentTime;
-    const melody = [523, 1046, 784, 659, 1046, 784, 659];
+    const melody = this.profile.gameStartMelody ?? [523, 1046, 784, 659, 1046, 784, 659];
     const noteDuration = 0.12;
 
     melody.forEach((freq, index) => {
       const startTime = now + index * noteDuration;
       const osc = ctx.createOscillator();
 
-      osc.type = 'square';
+      osc.type = this.profile.sfxWaveform ?? 'square';
       osc.frequency.setValueAtTime(freq, startTime);
 
       this.playSfxTone(osc, startTime, noteDuration, 0.7);

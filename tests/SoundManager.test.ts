@@ -601,4 +601,36 @@ describe('SoundManager sound profile', () => {
     expect(osc[4].type).toBe('triangle');
     expect(osc[4].frequency.events[0].value).toBe(250);
   });
+
+  it('keeps the default waveforms and start melody without sfx overrides', () => {
+    const { context, manager } = createManager();
+
+    manager.playPellet();
+    manager.playGhostEaten();
+    manager.playGameStart();
+
+    const osc = context.createdOscillators;
+    expect(osc[0].type).toBe('triangle');
+    expect(osc[1].type).toBe('square');
+    expect(osc).toHaveLength(1 + 4 + 7);
+    expect(osc[5].frequency.events[0].value).toBe(523);
+    expect(osc[5].type).toBe('square');
+  });
+
+  it('applies a custom effect waveform and game start melody', () => {
+    const { context, manager } = createManager({
+      sfxWaveform: 'sine',
+      gameStartMelody: [659, 659, 784],
+    });
+
+    manager.playPellet();
+    manager.playGhostEaten();
+    manager.playGameStart();
+
+    const osc = context.createdOscillators;
+    expect(osc.slice(0, 5).every((o) => o.type === 'sine')).toBe(true);
+    const melody = osc.slice(5);
+    expect(melody.map((o) => o.type)).toEqual(['sine', 'sine', 'sine']);
+    expect(melody.map((o) => o.frequency.events[0].value)).toEqual([659, 659, 784]);
+  });
 });

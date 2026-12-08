@@ -3,7 +3,13 @@ import { SoundManager } from './audio';
 import { attachKeyboardControls, TouchController } from './controls';
 import { GameLoop } from './core';
 import { CanvasRenderer, Celebration, type RenderableGhost } from './render';
-import { HALLOWEEN_EDITION, isHalloweenActive } from './themes';
+import {
+  type Edition,
+  HALLOWEEN_EDITION,
+  isHalloweenActive,
+  isWinterActive,
+  WINTER_EDITION,
+} from './themes';
 import { createToggleButtonView, resolveStatus } from './ui';
 
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
@@ -15,10 +21,14 @@ if (!canvas) {
 const SCALE = 2;
 const TILE_SIZE = 8;
 
-// Seasonal edition (undefined = regular arcade look). Halloween: 24 Oct - 5 Nov 2026, or ?halloween=1/0
-const edition = isHalloweenActive(new Date(), window.location.search)
-  ? HALLOWEEN_EDITION
-  : undefined;
+// Seasonal edition (undefined = regular arcade look).
+// Halloween: 24 Oct - 5 Nov 2026, or ?halloween=1/0. Winter: 6 Dec - 6 Jan, or ?winter=1/0
+const pickEdition = (now: Date, search: string): Edition | undefined => {
+  if (isHalloweenActive(now, search)) return HALLOWEEN_EDITION;
+  if (isWinterActive(now, search)) return WINTER_EDITION;
+  return undefined;
+};
+const edition = pickEdition(new Date(), window.location.search);
 
 if (edition?.pageTitle) {
   document.title = edition.pageTitle;
