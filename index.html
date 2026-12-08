@@ -36,14 +36,21 @@
             <span class="btn-icon">⏸</span>
             <span class="btn-label">PAUSE</span>
           </button>
-          <button type="button" class="action-btn" id="btn-mute" aria-pressed="true" aria-label="Toggle Audio Mute">
-            <span class="btn-icon">🔇</span>
-            <span class="btn-label">UNMUTE</span>
+          <button type="button" class="mode-switch" id="btn-mute" role="switch" aria-checked="false" aria-label="Sound">
+            <span class="switch-title" aria-hidden="true">SOUND</span>
+            <span class="switch-row" aria-hidden="true">
+              <span class="switch-label switch-label-off">OFF</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-label switch-label-on">ON</span>
+            </span>
           </button>
-          <button type="button" class="mode-switch" id="btn-difficulty" role="switch" aria-checked="false" aria-label="Hard mode">
-            <span class="switch-label switch-label-easy">EASY</span>
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-            <span class="switch-label switch-label-hard">HARD</span>
+          <button type="button" class="mode-switch mode-switch-danger" id="btn-difficulty" role="switch" aria-checked="false" aria-label="Hard mode">
+            <span class="switch-title" aria-hidden="true">MODE</span>
+            <span class="switch-row" aria-hidden="true">
+              <span class="switch-label switch-label-off">EASY</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-label switch-label-on">HARD</span>
+            </span>
           </button>
         </div>
       </section>

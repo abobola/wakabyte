@@ -32,7 +32,7 @@ Unlike typical tutorial clones that tightly couple game logic with browser Canva
 - ⏱️ **Global Wave State Machine:** Dynamic timed cycles between **Scatter** and **Chase** modes, plus **Frightened** (energizer) and **Eaten** (eyes returning to ghost house) states.
 - 🎮 **Grid Movement & Input Buffering:** Sub-pixel continuous movement with strict tile alignment, responsive cornering via input pre-buffering, and seamless tunnel wrap-around.
 - 🎚️ **Easy / Hard Switch:** Easy remembers an early turn until Pac-Man can take it; hard forgets it after 250 ms. Toggle with the on-screen switch or the `H` key; the choice is saved in `localStorage`.
-- 📱 **Mobile & Touch Support:** On-screen retro virtual D-Pad, dedicated action buttons (Pause, Mute), and canvas swipe gesture recognition for touch-enabled devices.
+- 📱 **Mobile & Touch Support:** On-screen retro virtual D-Pad, a Pause button, Sound and Easy / Hard switches, and canvas swipe gesture recognition for touch-enabled devices.
 - 🔊 **Synthesized Audio Pipeline:** Web Audio API sound generator creating authentic 8-bit arcade tones without external audio asset dependencies.
 - 🚀 **Zero-Cost Cloud Architecture:** Optimized for instantaneous static edge hosting (Cloudflare Pages, Vercel, GitHub Pages) with automated GitHub Actions CI/CD pipelines.
 

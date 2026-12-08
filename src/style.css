@@ -133,29 +133,44 @@ canvas {
   border: 1px solid #222232;
 }
 
-/* Action Controls (Pause / Mute) */
+/*
+ * Action controls: buttons run an action (Pause), switches set a preference (Sound, Easy / Hard).
+ * Both share one set of variables so their size, colors and states stay in step.
+ */
 .action-buttons {
+  --ctl-width: 9rem;
+  --ctl-height: 2.9rem;
+  --ctl-padding: 0 10px;
+  --ctl-font-size: 0.75rem;
+  --ctl-accent: #00d2ff;
+  --ctl-accent-glow: rgba(0, 210, 255, 0.7);
+  --ctl-danger: #ff5252;
+  --ctl-danger-glow: rgba(255, 82, 82, 0.7);
+  --ctl-border: #2d4560;
+  --ctl-bg: #181824;
+  --ctl-muted: #556677;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.action-btn {
+.action-btn,
+.mode-switch {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   box-sizing: border-box;
-  /* Fixed size so swapping icon/label (PAUSE/PLAY, MUTE/UNMUTE) never resizes the button */
-  width: 9rem;
-  height: 2.9rem;
-  padding: 0 12px;
-  background: #181824;
-  color: #00d2ff;
-  border: 2px solid #2d4560;
+  /* Fixed size so swapping icon/label (PAUSE/PLAY) never resizes the control */
+  width: var(--ctl-width);
+  height: var(--ctl-height);
+  padding: var(--ctl-padding);
+  background: var(--ctl-bg);
+  color: var(--ctl-accent);
+  border: 2px solid var(--ctl-border);
   border-radius: 6px;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: var(--ctl-font-size);
   font-weight: bold;
   letter-spacing: 1px;
   cursor: pointer;
@@ -170,16 +185,27 @@ canvas {
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
 }
 
+.action-btn:hover,
+.mode-switch:hover {
+  border-color: var(--ctl-accent);
+}
+
 .action-btn:hover {
-  border-color: #00d2ff;
   color: #fff;
 }
 
 .action-btn:active {
-  background: #00d2ff;
+  background: var(--ctl-accent);
   color: #111;
-  border-color: #00d2ff;
-  box-shadow: 0 0 12px rgba(0, 210, 255, 0.7);
+  border-color: var(--ctl-accent);
+  box-shadow: 0 0 12px var(--ctl-accent-glow);
+}
+
+.action-btn:focus-visible,
+.mode-switch:focus-visible,
+.dpad-btn:focus-visible {
+  outline: 2px solid var(--ctl-accent, #00d2ff);
+  outline-offset: 2px;
 }
 
 .btn-icon {
@@ -189,38 +215,52 @@ canvas {
   font-size: 0.95rem;
 }
 
-.btn-label {
-  font-size: 0.8rem;
+/*
+ * Switch: off = left, on = right. The thumb slides right and the active side lights up.
+ * A switch that marks a hard / risky choice sets --switch-on to the danger color.
+ */
+.mode-switch {
+  --switch-on: var(--ctl-accent);
+  --switch-on-glow: var(--ctl-accent-glow);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  /* Settings, not actions: no button frame. The transparent border keeps the size equal to Pause. */
+  --ctl-muted: #6b7b8c;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ctl-muted);
 }
 
-/* Easy / Hard switch: the thumb slides right and the active side lights up when hard */
-.mode-switch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-sizing: border-box;
-  width: 9rem;
-  height: 2.9rem;
-  padding: 0 10px;
-  background: #181824;
-  border: 2px solid #2d4560;
-  border-radius: 6px;
-  color: #556677;
-  font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: bold;
-  letter-spacing: 1px;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
-  transition: border-color 0.1s ease;
+/* The switches are frameless, so pull them closer together than the framed Pause button */
+.mode-switch + .mode-switch {
+  margin-top: -10px;
 }
 
 .mode-switch:hover {
-  border-color: #00d2ff;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: transparent;
+}
+
+/* The fixed title names the setting; the row below shows its two options */
+.switch-title {
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: var(--ctl-muted);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.mode-switch-danger {
+  --switch-on: var(--ctl-danger);
+  --switch-on-glow: var(--ctl-danger-glow);
 }
 
 .switch-track {
@@ -229,7 +269,7 @@ canvas {
   width: 2.2rem;
   height: 1.1rem;
   background: #0d0d16;
-  border: 2px solid #2d4560;
+  border: 2px solid var(--ctl-border);
   border-radius: 999px;
   transition:
     background 0.15s ease,
@@ -242,39 +282,37 @@ canvas {
   left: 2px;
   width: 0.7rem;
   height: 0.7rem;
-  background: #00d2ff;
+  background: var(--ctl-accent);
   border-radius: 50%;
   transform: translateY(-50%);
-  box-shadow: 0 0 6px rgba(0, 210, 255, 0.7);
+  box-shadow: 0 0 6px var(--ctl-accent-glow);
   transition:
     left 0.15s ease,
     background 0.15s ease,
     box-shadow 0.15s ease;
 }
 
-.mode-switch[aria-checked="false"] .switch-label-easy,
-.mode-switch[aria-checked="true"] .switch-label-hard {
-  color: #00d2ff;
+.mode-switch[aria-checked="false"] .switch-label-off {
+  color: var(--ctl-accent);
 }
 
-.mode-switch[aria-checked="true"] .switch-label-hard {
-  color: #ff5252;
+.mode-switch[aria-checked="true"] .switch-label-on {
+  color: var(--switch-on);
 }
 
 .mode-switch[aria-checked="true"] .switch-track {
+  background: #14202c;
+  border-color: var(--switch-on);
+}
+
+.mode-switch-danger[aria-checked="true"] .switch-track {
   background: #2a1218;
-  border-color: #ff5252;
 }
 
 .mode-switch[aria-checked="true"] .switch-thumb {
   left: calc(100% - 0.7rem - 2px);
-  background: #ff5252;
-  box-shadow: 0 0 6px rgba(255, 82, 82, 0.7);
-}
-
-.mode-switch:focus-visible {
-  outline: 2px solid #00d2ff;
-  outline-offset: 2px;
+  background: var(--switch-on);
+  box-shadow: 0 0 6px var(--switch-on-glow);
 }
 
 @media (max-width: 480px) {
@@ -298,18 +336,11 @@ canvas {
     height: 42px;
   }
 
-  .mode-switch {
-    width: 8.25rem;
-    height: 2.6rem;
-    padding: 0 8px;
-    font-size: 0.68rem;
-  }
-
-  .action-btn {
-    width: 8.25rem;
-    height: 2.6rem;
-    padding: 0 10px;
-    font-size: 0.75rem;
+  .action-buttons {
+    --ctl-width: 8.25rem;
+    --ctl-height: 2.6rem;
+    --ctl-padding: 0 8px;
+    --ctl-font-size: 0.7rem;
   }
 }
 

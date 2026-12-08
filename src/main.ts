@@ -76,7 +76,7 @@ const celebration = new Celebration({
 // Unlock Web Audio context on first user interaction to comply with browser autoplay policies
 const unlockAudio = (): void => {
   soundManager.resume().catch((error: unknown) => {
-    // The browser may refuse to resume audio; the game stays playable and the button stays on UNMUTE
+    // The browser may refuse to resume audio; the game stays playable and the sound switch stays off
     console.warn('Unable to resume audio context', error);
   });
 };
@@ -180,14 +180,10 @@ const pauseButtonView = createToggleButtonView(
   { icon: '⏸', label: 'PAUSE' },
   { icon: '▶', label: 'PLAY' },
 );
-// "Toggled" means silent for the mute button: audio that is not running yet counts as muted
-const muteButtonView = createToggleButtonView(
-  muteButton,
-  { icon: '🔊', label: 'MUTE' },
-  { icon: '🔇', label: 'UNMUTE' },
-);
-
-// Switched on means hard mode
+// Pause is an action, so its face names the next action. Sound and difficulty are preferences,
+// so they are switches: switched on means sound on (audio that is not running yet counts as off)
+// and hard mode.
+const soundSwitchView = createSwitchView(muteButton);
 const difficultySwitchView = createSwitchView(difficultyButton);
 
 let lastTimestamp = performance.now();
@@ -212,9 +208,9 @@ function frameStep(currentTimestamp: number): void {
   });
   soundManager.updateAmbient(ambientMode);
 
-  // 2b. Reflect pause/mute state in the action buttons
+  // 2b. Reflect pause/sound/difficulty state in the action controls
   pauseButtonView.setToggled(gameLoop.isPaused());
-  muteButtonView.setToggled(!soundManager.isAudible());
+  soundSwitchView.setChecked(soundManager.isAudible());
   difficultySwitchView.setChecked(difficulty === 'hard');
 
   // 2c. Win celebration: fireworks keep going until the player restarts
