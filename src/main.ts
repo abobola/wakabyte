@@ -2,13 +2,10 @@ import { GhostState } from './ai';
 import { SoundManager } from './audio';
 import { attachKeyboardControls, TouchController } from './controls';
 import {
+  createSettings,
   type Difficulty,
   GameLoop,
   INPUT_BUFFER_TIMEOUT_BY_DIFFICULTY,
-  loadHighScore,
-  parseDifficulty,
-  saveHighScore,
-  toggleDifficulty,
 } from './core';
 import { CanvasRenderer, Celebration, type RenderableGhost } from './render';
 import { pickEdition } from './themes';
@@ -41,7 +38,8 @@ const renderer = new CanvasRenderer({
   sprites: edition?.sprites,
 });
 
-// The best score is remembered between visits when storage is available (it may be blocked)
+// Difficulty and the best score are remembered between visits when storage is available
+// (it may be blocked, for example in private mode)
 const getStorage = (): Storage | undefined => {
   try {
     return window.localStorage;
@@ -49,12 +47,11 @@ const getStorage = (): Storage | undefined => {
     return undefined;
   }
 };
-const storage = getStorage();
-let savedHighScore = loadHighScore(storage);
+const settings = createSettings(getStorage());
 
 const gameLoop = GameLoop.createDefault({
   tileSize: TILE_SIZE,
-  highScore: savedHighScore,
+  highScore: settings.getSavedHighScore(),
   onPelletEaten: () => soundManager.playPellet(),
   onEnergizerEaten: () => soundManager.playEnergizer(),
   onGhostEaten: () => soundManager.playGhostEaten(),
@@ -69,13 +66,7 @@ const waveTimer = gameLoop.getWaveTimer();
 const scoreManager = gameLoop.getScoreManager();
 const collisionManager = gameLoop.getCollisionManager();
 
-// Only writes when the best score has grown, so it is cheap to call often
-const persistHighScore = (): void => {
-  const highScore = scoreManager.getHighScore();
-  if (highScore > savedHighScore && saveHighScore(storage, highScore)) {
-    savedHighScore = highScore;
-  }
-};
+const persistHighScore = (): void => settings.persistHighScore(scoreManager.getHighScore());
 
 const celebration = new Celebration({
   width: grid.width * TILE_SIZE,
@@ -103,34 +94,13 @@ const toggleSound = (): void => {
   unlockAudio();
 };
 
-// Easy keeps an early turn until it can be applied; hard forgets it after a short time.
-// The choice is remembered between visits when storage is available.
-const DIFFICULTY_STORAGE_KEY = 'wakabyte.difficulty';
-
-const loadDifficulty = (): Difficulty => {
-  try {
-    return parseDifficulty(window.localStorage.getItem(DIFFICULTY_STORAGE_KEY));
-  } catch {
-    return parseDifficulty(undefined);
-  }
-};
-
-const saveDifficulty = (value: Difficulty): void => {
-  try {
-    window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, value);
-  } catch {
-    // Storage may be blocked (private mode); the choice then lasts for this visit only
-  }
-};
-
-let difficulty = loadDifficulty();
-pacman.setInputBufferTimeoutMs(INPUT_BUFFER_TIMEOUT_BY_DIFFICULTY[difficulty]);
-
-const toggleDifficultyMode = (): void => {
-  difficulty = toggleDifficulty(difficulty);
+// Easy keeps an early turn until it can be applied; hard forgets it after a short time
+const applyDifficulty = (difficulty: Difficulty): void =>
   pacman.setInputBufferTimeoutMs(INPUT_BUFFER_TIMEOUT_BY_DIFFICULTY[difficulty]);
-  saveDifficulty(difficulty);
-};
+
+applyDifficulty(settings.getDifficulty());
+
+const toggleDifficultyMode = (): void => applyDifficulty(settings.toggleDifficulty());
 
 // A finished run (win or game over) can be restarted with Enter or a tap on the canvas
 const restartIfFinished = (): void => {
@@ -230,7 +200,7 @@ function frameStep(currentTimestamp: number): void {
   // 2b. Reflect pause/sound/difficulty state in the action controls
   pauseButtonView.setToggled(gameLoop.isPaused());
   soundSwitchView.setChecked(soundManager.isAudible());
-  difficultySwitchView.setChecked(difficulty === 'hard');
+  difficultySwitchView.setChecked(settings.getDifficulty() === 'hard');
 
   // 2c. Win celebration: fireworks keep going until the player restarts
   celebration.update(isLevelCleared, deltaSeconds);

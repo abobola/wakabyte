@@ -1,3 +1,5 @@
+import type { KeyValueStorage } from './KeyValueStorage';
+
 /**
  * Key under which the best score is remembered between visits.
  */
@@ -6,7 +8,7 @@ export const HIGH_SCORE_STORAGE_KEY = 'wakabyte.highScore';
 /**
  * The part of the Web Storage API the high score needs (satisfied by `window.localStorage`).
  */
-export type HighScoreStorage = Pick<Storage, 'getItem' | 'setItem'>;
+export type HighScoreStorage = KeyValueStorage;
 
 /**
  * Converts an untrusted stored value to a high score.
