@@ -5,7 +5,9 @@ import {
   type Difficulty,
   GameLoop,
   INPUT_BUFFER_TIMEOUT_BY_DIFFICULTY,
+  loadHighScore,
   parseDifficulty,
+  saveHighScore,
   toggleDifficulty,
 } from './core';
 import { CanvasRenderer, Celebration, type RenderableGhost } from './render';
@@ -50,9 +52,20 @@ const renderer = new CanvasRenderer({
   sprites: edition?.sprites,
 });
 
+// The best score is remembered between visits when storage is available (it may be blocked)
+const getStorage = (): Storage | undefined => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+const storage = getStorage();
+let savedHighScore = loadHighScore(storage);
+
 const gameLoop = GameLoop.createDefault({
   tileSize: TILE_SIZE,
-  highScore: 10000,
+  highScore: savedHighScore,
   onPelletEaten: () => soundManager.playPellet(),
   onEnergizerEaten: () => soundManager.playEnergizer(),
   onGhostEaten: () => soundManager.playGhostEaten(),
@@ -66,6 +79,15 @@ const grid = gameLoop.getGrid();
 const waveTimer = gameLoop.getWaveTimer();
 const scoreManager = gameLoop.getScoreManager();
 const collisionManager = gameLoop.getCollisionManager();
+
+// Only writes when the best score has grown, so it is cheap to call often
+const persistHighScore = (): void => {
+  const highScore = scoreManager.getHighScore();
+  if (highScore > savedHighScore && saveHighScore(storage, highScore)) {
+    savedHighScore = highScore;
+  }
+};
+
 const celebration = new Celebration({
   width: grid.width * TILE_SIZE,
   height: grid.height * TILE_SIZE,
@@ -146,10 +168,15 @@ window.addEventListener('pointerdown', unlockAudio, { once: true });
 // The browser may suspend or interrupt audio while the tab is hidden or the device is locked;
 // try to recover when the player comes back (the button label follows the real audio state)
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && soundManager.isInitialized()) {
+  if (document.visibilityState === 'hidden') {
+    persistHighScore();
+  } else if (soundManager.isInitialized()) {
     unlockAudio();
   }
 });
+
+// Save a run in progress when the page is closed or navigated away
+window.addEventListener('pagehide', persistHighScore);
 
 canvas.addEventListener('click', restartIfFinished);
 
@@ -196,6 +223,9 @@ function frameStep(currentTimestamp: number): void {
   gameLoop.update(deltaSeconds);
   const isGameOver = collisionManager.isGameOver();
   const isLevelCleared = gameLoop.isLevelCleared();
+  if (isGameOver || isLevelCleared) {
+    persistHighScore();
+  }
 
   // 2. Manage continuous ambient procedural audio state
   const isFrightened = waveTimer.isFrightened();
